@@ -1,0 +1,16 @@
+# Generated archive (build output) — never commit
+/output/
+/tvtime-archive/
+
+# Your TV Time export / personal data — never commit
+*.zip
+/export/
+/gdpr-data/
+/gdpr_data/
+
+# Python
+__pycache__/
+*.pyc
+
+# resolved-URL cache (local)
+.poster-cache.json

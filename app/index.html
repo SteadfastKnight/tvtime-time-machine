@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Time — Personal Archive</title>
+<style>
+:root{
+  --bg:#0E0F13; --surface:#16181F; --surface2:#1E212B; --line:#282C38;
+  --coral:#FF5B5B; --coral-ink:#FF6E6E; --amber:#FFB84D; --amber-ink:#FFC46B;
+  --text:#F4F2EE; --muted:#9AA0AD; --faint:#646B7A;
+  --grid:#20242E;
+  --shadow:0 8px 30px rgba(0,0,0,.45);
+  --mono:"Cascadia Code",ui-monospace,"SF Mono",Consolas,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --r:14px;
+}
+:root[data-theme="light"]{
+  --bg:#F3EFE7; --surface:#FFFFFF; --surface2:#FBF8F2; --line:#E7E1D5;
+  --coral:#E23B3B; --coral-ink:#C42D2D; --amber:#B77414; --amber-ink:#9C610F;
+  --text:#191A1F; --muted:#5C626E; --faint:#8A909C;
+  --grid:#ECE6DA; --shadow:0 8px 30px rgba(60,50,30,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+::selection{background:var(--coral);color:#fff}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:6px}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:22px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.02em;font-size:15px}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--coral);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 25%,transparent);animation:pulse 3s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px transparent}}
+.brand b{color:var(--coral)}
+.brand span{color:var(--faint);font-weight:600;font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);font:inherit;font-weight:600;font-size:13.5px;
+  padding:8px 13px;border-radius:9px;cursor:pointer;transition:.15s}
+nav button:hover{color:var(--text);background:var(--surface)}
+nav button[aria-current="true"]{color:var(--text);background:var(--surface2)}
+nav button[aria-current="true"]::after{content:"";display:block;height:2px;margin-top:5px;
+  background:var(--coral);border-radius:2px}
+.iconbtn{background:var(--surface);border:1px solid var(--line);color:var(--muted);width:38px;height:38px;
+  border-radius:10px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.iconbtn:hover{color:var(--text);border-color:var(--faint)}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- views ---- */
+.view{display:none;padding:34px 0 90px;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- hero ---- */
+.hero{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 140% at 12% -10%,color-mix(in srgb,var(--coral) 20%,var(--surface)) 0%,var(--surface) 46%);
+  padding:40px 38px 34px}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.014) 3px 4px)}
+.signoff{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--coral-ink);
+  border:1px solid color-mix(in srgb,var(--coral) 40%,transparent);border-radius:999px;padding:5px 12px}
+.hero h1{font-size:clamp(30px,5.4vw,54px);margin:18px 0 12px;max-width:15ch}
+.hero p{color:var(--muted);max-width:56ch;margin:0;font-size:15.5px}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+.stat{background:color-mix(in srgb,var(--bg) 40%,var(--surface));border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 18px}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:clamp(26px,3.6vw,38px);letter-spacing:-.03em;line-height:1}
+.stat .n.c{color:var(--coral-ink)} .stat .n.a{color:var(--amber-ink)}
+.stat .l{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-top:9px}
+
+/* ---- sections ---- */
+.sec{margin-top:40px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.sec-h h2{font-size:19px}
+.sec-h .sub{color:var(--faint);font-size:13px;font-family:var(--mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;font-weight:700}
+
+/* ---- charts ---- */
+.chart svg{width:100%;display:block;overflow:visible}
+.axl{fill:var(--faint);font-size:11px;font-family:var(--mono)}
+.bar{transition:.15s} .bar:hover{opacity:.82}
+.barlabel{fill:var(--muted);font-size:11.5px;font-family:var(--mono)}
+.tt{position:fixed;z-index:60;pointer-events:none;background:var(--surface2);border:1px solid var(--line);
+  color:var(--text);padding:7px 10px;border-radius:9px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .1s}
+.tt b{font-family:var(--mono)}
+.tt.on{opacity:1}
+
+/* ---- controls ---- */
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);color:var(--muted);font:inherit;font-weight:600;
+  font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer;transition:.15s}
+.chip:hover{color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+.search{position:relative;margin-left:auto}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);width:16px;height:16px}
+.search input{background:var(--surface);border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;
+  padding:9px 12px 9px 34px;border-radius:10px;width:210px;transition:.15s}
+.search input:focus{border-color:var(--coral);width:250px;outline:none}
+select{background:var(--surface);border:1px solid var(--line);color:var(--text);font:inherit;font-size:13.5px;
+  padding:9px 12px;border-radius:10px;cursor:pointer}
+
+/* ---- poster grid ---- */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.tile{cursor:pointer;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;
+  display:flex;flex-direction:column;gap:9px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--surface2);
+  border:1px solid var(--line);box-shadow:var(--shadow);transition:.18s}
+.tile:hover .poster{transform:translateY(-4px);border-color:var(--faint)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12px;
+  background:linear-gradient(160deg,var(--surface2),var(--surface))}
+.ph .mono{font-size:34px;font-weight:700;color:color-mix(in srgb,var(--coral) 55%,var(--faint))}
+.ph .pht{font-size:12.5px;font-weight:700;line-height:1.25;color:var(--text)}
+.badge{position:absolute;top:8px;left:8px;display:flex;gap:5px}
+.pill{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px;
+  background:rgba(0,0,0,.62);color:#fff;backdrop-filter:blur(3px)}
+.pill.c{background:color-mix(in srgb,var(--coral) 88%,#000)}
+.pill.a{background:color-mix(in srgb,var(--amber) 86%,#000);color:#1a1206}
+.heart{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);
+  display:grid;place-items:center;backdrop-filter:blur(3px)}
+.heart svg{width:13px;height:13px;stroke:var(--coral-ink);fill:var(--coral)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.4)}
+.prog i{display:block;height:100%;background:var(--coral)}
+.meta .t{font-size:13.5px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden}
+.meta .s{font-size:11.5px;color:var(--muted);font-family:var(--mono);margin-top:3px}
+.empty{color:var(--faint);text-align:center;padding:60px 0;font-family:var(--mono);font-size:13px}
+.count{color:var(--faint);font-size:12.5px;font-family:var(--mono);margin:-6px 0 16px}
+
+/* ---- modal ---- */
+.modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:22px;
+  background:rgba(5,6,9,.72);backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;max-width:540px;width:100%;
+  box-shadow:var(--shadow);overflow:hidden;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.sheet-top{display:flex;gap:18px;padding:22px}
+.sheet-top .poster{width:118px;flex:0 0 118px}
+.sheet-top h3{font-size:21px;margin-bottom:6px}
+.kv{display:flex;gap:8px;font-size:13px;margin-top:7px}
+.kv b{color:var(--muted);font-weight:600;min-width:96px}
+.kv .mono{color:var(--text)}
+.sheet-x{position:absolute;top:16px;right:16px}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;
+  background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.tag.c{color:var(--coral-ink);border-color:color-mix(in srgb,var(--coral) 40%,transparent)}
+.tag.a{color:var(--amber-ink);border-color:color-mix(in srgb,var(--amber) 40%,transparent)}
+
+/* ---- export ---- */
+.exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;
+  flex-direction:column;gap:10px}
+.ex h3{font-size:16px;color:var(--text);text-transform:none;letter-spacing:-.01em;margin:0}
+.ex p{color:var(--muted);font-size:13.5px;margin:0;flex:1}
+.ex .fmt{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.05em}
+.dl{background:var(--coral);color:#fff;border:0;font:inherit;font-weight:700;font-size:13.5px;
+  padding:10px 14px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  align-self:flex-start;transition:.15s}
+.dl:hover{filter:brightness(1.08)}
+.dl svg{width:15px;height:15px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);
+  border-radius:var(--r);padding:18px 20px;margin-top:22px;color:var(--muted);font-size:13.5px}
+.note b{color:var(--text)}
+.note code{font-family:var(--mono);background:var(--surface2);padding:1px 6px;border-radius:5px;font-size:12px}
+footer{color:var(--faint);font-size:12px;text-align:center;padding:30px 0;border-top:1px solid var(--line);
+  font-family:var(--mono)}
+
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.statrow{grid-template-columns:1fr 1fr}
+  nav{order:3;width:100%;margin:0;justify-content:flex-start}.bar{height:auto;flex-wrap:wrap;padding:10px 0}}
+@media(max-width:520px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:13px}
+  .search{margin-left:0;width:100%}.search input,.search input:focus{width:100%}.hero{padding:28px 22px}}
+</style>
+</head>
+<body>
+<div class="tt" id="tt"></div>
+
+<header><div class="wrap bar">
+  <div class="brand"><span class="dot"></span>TV&nbsp;<b>Time</b> <span>Archive</span></div>
+  <nav id="nav">
+    <button data-v="overview" aria-current="true">Overview</button>
+    <button data-v="shows">Shows</button>
+    <button data-v="movies">Movies</button>
+    <button data-v="watchlist">Watchlist</button>
+    <button data-v="export">Export</button>
+  </nav>
+  <button class="iconbtn" id="theme" title="Toggle theme" aria-label="Toggle light/dark">
+    <svg class="i" id="themeicon" viewBox="0 0 24 24"><path d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.5-6.5-1.4 1.4M7.9 16.1l-1.4 1.4m0-11.9 1.4 1.4m8.2 8.2 1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+  </button>
+</div></header>
+
+<main class="wrap">
+  <!-- OVERVIEW -->
+  <section class="view on" id="v-overview"></section>
+  <!-- SHOWS -->
+  <section class="view" id="v-shows"></section>
+  <!-- MOVIES -->
+  <section class="view" id="v-movies"></section>
+  <!-- WATCHLIST -->
+  <section class="view" id="v-watchlist"></section>
+  <!-- EXPORT -->
+  <section class="view" id="v-export"></section>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script src="data.js"></script>
+<script>
+const D = window.TVTIME || {shows:[],movies:[],episodes:[],stats:{},meta:{counts:{}}};
+const $ = s => document.querySelector(s);
+const el = (t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const nf = n => (n==null?'—':n.toLocaleString());
+const esc = s => (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- posters ---------- */
+function placeholderHTML(title){
+  const init=(title||'').replace(/^(the|a|marvel'?s)\s+/i,'').slice(0,2).toUpperCase();
+  return `<div class="ph"><span class="mono">${esc(init)}</span><span class="pht">${esc(title)}</span></div>`;
+}
+function posterHTML(item){
+  const title=item.name||item.title;
+  const src = item.poster || item.posterUrl;   // baked local file, else online CDN url
+  if(src) return `<img src="${src}" alt="" loading="lazy" data-title="${esc(title)}" onerror="posterFail(this)">`;
+  return placeholderHTML(title);
+}
+function posterFail(img){ img.insertAdjacentHTML('afterend',placeholderHTML(img.dataset.title||'')); img.remove(); }
+
+/* ---------- charts (SVG, single-series, hover) ---------- */
+const tt = $('#tt');
+function showTip(html,e){tt.innerHTML=html;tt.classList.add('on');moveTip(e);}
+function moveTip(e){const p=12;let x=e.clientX+p,y=e.clientY+p;
+  const r=tt.getBoundingClientRect();if(x+r.width>innerWidth)x=e.clientX-r.width-p;
+  if(y+r.height>innerHeight)y=e.clientY-r.height-p;tt.style.left=x+'px';tt.style.top=y+'px';}
+function hideTip(){tt.classList.remove('on');}
+
+function barV(data, unit, color){ // [{k,v}]
+  const W=640,H=230,padL=8,padB=26,padT=14;
+  const max=Math.max(...data.map(d=>d.v),1);
+  const bw=(W-padL*2)/data.length, iw=Math.min(bw*.62,44);
+  let bars='',labs='';
+  data.forEach((d,i)=>{
+    const h=(H-padB-padT)*(d.v/max), x=padL+i*bw+(bw-iw)/2, y=H-padB-h;
+    bars+=`<rect class="bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${iw.toFixed(1)}" height="${Math.max(h,2).toFixed(1)}"
+      rx="4" fill="${color}" tabindex="0" role="img" aria-label="${d.k}: ${d.v} ${unit}"
+      data-t="<b>${d.v}</b> ${unit}<br>${d.k}"></rect>`;
+    labs+=`<text class="axl" x="${(x+iw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${d.k}</text>`;
+  });
+  return chartWrap(W,H,bars+labs);
+}
+function barH(data, unit, color){ // [{k,v}]
+  const rowH=30, W=640, padL=170, padR=48, H=data.length*rowH+6;
+  const max=Math.max(...data.map(d=>d.v),1);
+  let g='';
+  data.forEach((d,i)=>{
+    const w=(W-padL-padR)*(d.v/max), y=i*rowH+4;
+    g+=`<text class="barlabel" x="${padL-12}" y="${y+rowH/2}" text-anchor="end" dominant-baseline="middle">${esc(d.k)}</text>`;
+    g+=`<rect class="bar" x="${padL}" y="${y+4}" width="${Math.max(w,2).toFixed(1)}" height="${rowH-12}" rx="4"
+      fill="${color}" tabindex="0" role="img" aria-label="${esc(d.k)}: ${d.v} ${unit}"
+      data-t="<b>${d.v}</b> ${unit}<br>${esc(d.k)}"></rect>`;
+    g+=`<text class="axl" x="${padL+Math.max(w,2)+8}" y="${y+rowH/2}" dominant-baseline="middle">${d.v}</text>`;
+  });
+  return chartWrap(W,H,g);
+}
+function chartWrap(W,H,inner){
+  const s=`<div class="chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${inner}</svg></div>`;
+  return s;
+}
+function wireChart(root){
+  root.querySelectorAll('[data-t]').forEach(r=>{
+    r.addEventListener('mousemove',e=>showTip(r.dataset.t,e));
+    r.addEventListener('mouseleave',hideTip);
+    r.addEventListener('focus',e=>{const b=r.getBoundingClientRect();
+      showTip(r.dataset.t,{clientX:b.left+b.width/2,clientY:b.top});});
+    r.addEventListener('blur',hideTip);
+  });
+}
+
+/* ---------- OVERVIEW ---------- */
+function overview(){
+  const c=D.meta.counts, st=D.stats;
+  const v=$('#v-overview');
+  const eps=Object.entries(st.epsPerYear||{}).map(([k,val])=>({k:k.slice(2),v:val}));
+  const top=(st.topShows||[]).slice(0,10).map(s=>({k:s.name,v:s.eps}));
+  // movies by decade
+  const dec={};
+  Object.entries(st.moviesPerYear||{}).forEach(([y,n])=>{const d=(Math.floor(+y/10)*10);dec[d]=(dec[d]||0)+n;});
+  const decs=Object.entries(dec).sort((a,b)=>a[0]-b[0]).map(([k,val])=>({k:"'"+String(k).slice(2),v:val}));
+  const span = eps.length ? `20${eps[0].k}–20${eps[eps.length-1].k}` : '';
+
+  v.innerHTML=`
+  <div class="hero">
+    <span class="signoff"><span class="dot" style="width:7px;height:7px;background:var(--coral);border-radius:50%;display:inline-block"></span>Signal ends July 15, 2026</span>
+    <h1>Your watching life, preserved.</h1>
+    <p>TV Time is shutting down and deleting everything. This is your own offline copy — every show, every check-in, every film — kept and ready to take anywhere.</p>
+    <div class="statrow">
+      <div class="stat"><div class="n c">${nf(c.shows)}</div><div class="l">Shows tracked</div></div>
+      <div class="stat"><div class="n">${nf(c.episodes)}</div><div class="l">Episode check-ins</div></div>
+      <div class="stat"><div class="n a">${nf(c.movies)}</div><div class="l">Movies logged</div></div>
+      <div class="stat"><div class="n">${nf(c.hours)}</div><div class="l">Hours watched</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Episodes checked in per year</h2><span class="sub">${span}</span></div>
+    <div class="card" id="ch-eps"></div>
+  </div>
+
+  <div class="sec grid2">
+    <div class="card"><h3>Most-watched shows</h3><div id="ch-top"></div></div>
+    <div class="card"><h3>Films by decade</h3>
+      <div style="color:var(--faint);font-size:12px;font-family:var(--mono);margin:-8px 0 16px">
+        ${st.watchedMovies} watched · ${st.watchlistMovies} on the list</div>
+      <div id="ch-dec"></div>
+    </div>
+  </div>`;
+
+  $('#ch-eps').innerHTML=barV(eps,'episodes','var(--coral)');
+  $('#ch-top').innerHTML=barH(top,'eps','var(--coral)');
+  $('#ch-dec').innerHTML=barV(decs,'films','var(--amber)');
+  wireChart(v);
+}
+
+/* ---------- SHOWS ---------- */
+const showState={filter:'all',sort:'eps',q:''};
+function showStatus(s){return s.watchlist&&s.epsSeen===0?'watchlist':s.archived?'archived':s.followed?'following':'watched';}
+const SHOW_FILTERS=[['all','All'],['following','Following'],['watchlist','Watchlist'],['archived','Archived'],['favorite','Favorites']];
+function shows(){
+  const v=$('#v-shows');
+  v.innerHTML=`
+    <div class="sec-h"><h2>Shows</h2><span class="sub" id="sh-span"></span></div>
+    <div class="controls">
+      <div class="chips" id="sh-chips">${SHOW_FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('')}</div>
+      <select id="sh-sort">
+        <option value="eps">Most episodes</option><option value="name">Title A–Z</option>
+        <option value="recent">Recently watched</option><option value="addiction">Most binged</option>
+      </select>
+      <label class="search"><svg viewBox="0 0 24 24" class="i"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="sh-q" type="search" placeholder="Search shows" aria-label="Search shows"></label>
+    </div>
+    <div class="count" id="sh-count"></div>
+    <div class="pgrid" id="sh-grid"></div>`;
+  $('#sh-chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;
+    showState.filter=b.dataset.f;[...$('#sh-chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));renderShows();});
+  $('#sh-sort').addEventListener('change',e=>{showState.sort=e.target.value;renderShows();});
+  $('#sh-q').addEventListener('input',e=>{showState.q=e.target.value.toLowerCase();renderShows();});
+  renderShows();
+}
+function renderShows(){
+  let list=D.shows.filter(s=>{
+    if(showState.q&&!s.name.toLowerCase().includes(showState.q))return false;
+    const f=showState.filter;if(f==='all')return true;
+    if(f==='favorite')return s.favorite;if(f==='following')return s.followed&&!s.archived;
+    if(f==='archived')return s.archived;if(f==='watchlist')return s.watchlist;return true;});
+  const so=showState.sort;
+  list=[...list].sort((a,b)=> so==='name'?a.name.localeCompare(b.name):
+    so==='addiction'?((b.addiction?.monthly||0)-(a.addiction?.monthly||0)):
+    so==='recent'?String(b.lastEpisode?.date||'').localeCompare(String(a.lastEpisode?.date||'')):
+    b.epsSeen-a.epsSeen);
+  $('#sh-count').textContent=`${list.length} of ${D.shows.length} shows`;
+  const g=$('#sh-grid');g.innerHTML='';
+  if(!list.length){g.innerHTML='<div class="empty">No shows match.</div>';return;}
+  const frag=document.createDocumentFragment();
+  list.forEach(s=>{
+    const stat=showStatus(s);
+    const t=el('button','tile');
+    t.innerHTML=`<div class="poster">${posterHTML(s)}
+      <div class="badge">${stat==='archived'?'<span class="pill">Archived</span>':stat==='watchlist'?'<span class="pill a">Watchlist</span>':''}</div>
+      ${s.favorite?'<div class="heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2 5.5 5.5 5.5c2 0 3.2 1.2 3.9 2.3.7-1.1 1.9-2.3 3.9-2.3 3.5 0 5 3.5 3 7C19 16.65 12 21 12 21Z"/></svg></div>':''}
+      ${s.epsSeen>0?`<div class="prog"><i style="width:100%"></i></div>`:''}</div>
+      <div class="meta"><div class="t">${esc(s.name)}</div>
+        <div class="s">${s.epsSeen?s.epsSeen+' ep'+(s.epsSeen>1?'s':''):'—'}${s.starRating?' · ★'+s.starRating:''}</div></div>`;
+    t.addEventListener('click',()=>openShow(s));
+    frag.appendChild(t);
+  });
+  g.appendChild(frag);
+}
+
+/* ---------- MOVIES ---------- */
+const mvState={filter:'all',sort:'title',q:''};
+const MV_FILTERS=[['all','All'],['watched','Watched'],['watchlist','To watch'],['favorite','Favorites']];
+function movies(){
+  const v=$('#v-movies');
+  v.innerHTML=`
+    <div class="sec-h"><h2>Movies</h2></div>
+    <div class="controls">
+      <div class="chips" id="mv-chips">${MV_FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('')}</div>
+      <select id="mv-sort"><option value="title">Title A–Z</option><option value="year">Newest</option>
+        <option value="yearold">Oldest</option><option value="runtime">Longest</option></select>
+      <label class="search"><svg viewBox="0 0 24 24" class="i"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="mv-q" type="search" placeholder="Search movies" aria-label="Search movies"></label>
+    </div>
+    <div class="count" id="mv-count"></div>
+    <div class="pgrid" id="mv-grid"></div>`;
+  $('#mv-chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;
+    mvState.filter=b.dataset.f;[...$('#mv-chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));renderMovies();});
+  $('#mv-sort').addEventListener('change',e=>{mvState.sort=e.target.value;renderMovies();});
+  $('#mv-q').addEventListener('input',e=>{mvState.q=e.target.value.toLowerCase();renderMovies();});
+  renderMovies();
+}
+function renderMovies(){
+  let list=D.movies.filter(m=>{
+    if(mvState.q&&!m.title.toLowerCase().includes(mvState.q))return false;
+    const f=mvState.filter;if(f==='all')return true;
+    if(f==='favorite')return m.favorite;if(f==='watched')return m.status==='watched';
+    if(f==='watchlist')return m.status==='watchlist';return true;});
+  const so=mvState.sort;
+  list=[...list].sort((a,b)=> so==='year'?(b.year||0)-(a.year||0):
+    so==='yearold'?(a.year||9999)-(b.year||9999):
+    so==='runtime'?(b.runtimeMin||0)-(a.runtimeMin||0):a.title.localeCompare(b.title));
+  $('#mv-count').textContent=`${list.length} of ${D.movies.length} movies`;
+  const g=$('#mv-grid');g.innerHTML='';
+  if(!list.length){g.innerHTML='<div class="empty">No movies match.</div>';return;}
+  const frag=document.createDocumentFragment();
+  list.forEach(m=>{
+    const t=el('button','tile');
+    t.innerHTML=`<div class="poster">${posterHTML(m)}
+      <div class="badge">${m.status==='watchlist'?'<span class="pill a">To watch</span>':''}${m.rewatch?'<span class="pill c">↻'+m.rewatch+'</span>':''}</div>
+      ${m.favorite?'<div class="heart"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.35-9.5-8.5C.5 9 2 5.5 5.5 5.5c2 0 3.2 1.2 3.9 2.3.7-1.1 1.9-2.3 3.9-2.3 3.5 0 5 3.5 3 7C19 16.65 12 21 12 21Z"/></svg></div>':''}</div>
+      <div class="meta"><div class="t">${esc(m.title)}</div>
+        <div class="s">${m.year||'—'}${m.runtimeMin?' · '+m.runtimeMin+'m':''}</div></div>`;
+    t.addEventListener('click',()=>openMovie(m));
+    frag.appendChild(t);
+  });
+  g.appendChild(frag);
+}
+
+/* ---------- WATCHLIST ---------- */
+function watchlist(){
+  const v=$('#v-watchlist');
+  const ws=D.shows.filter(s=>s.watchlist), wm=D.movies.filter(m=>m.status==='watchlist');
+  const grid=(arr,kind)=>arr.length?`<div class="pgrid">`+arr.map(x=>`
+    <button class="tile" data-k="${kind}" data-id="${kind==='show'?x.tvdbId:esc(x.uuid||x.title)}">
+      <div class="poster">${posterHTML(x)}</div>
+      <div class="meta"><div class="t">${esc(x.name||x.title)}</div>
+      <div class="s">${kind==='movie'?(x.year||'—'):'Show'}</div></div></button>`).join('')+`</div>`
+    :'<div class="empty">Nothing here.</div>';
+  v.innerHTML=`
+    <div class="sec-h"><h2>Watchlist</h2><span class="sub">${ws.length} shows · ${wm.length} movies</span></div>
+    <div class="sec"><div class="sec-h"><h2 style="font-size:15px">Shows to catch up on</h2></div>${grid(ws,'show')}</div>
+    <div class="sec"><div class="sec-h"><h2 style="font-size:15px">Films to watch</h2></div>${grid(wm,'movie')}</div>`;
+  v.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>{
+    if(t.dataset.k==='show')openShow(D.shows.find(s=>s.tvdbId===t.dataset.id));
+    else openMovie(D.movies.find(m=>(m.uuid||m.title)===t.dataset.id));}));
+}
+
+/* ---------- modal ---------- */
+const modal=$('#modal'), sheet=$('#sheet');
+function closeModal(){modal.classList.remove('on');}
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function xBtn(){return `<button class="iconbtn sheet-x" onclick="document.getElementById('modal').classList.remove('on')" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;}
+function openShow(s){
+  if(!s)return;const st=showStatus(s);
+  sheet.innerHTML=`${xBtn()}<div class="sheet-top">
+    <div class="poster">${posterHTML(s)}</div>
+    <div><h3>${esc(s.name)}</h3>
+      <div class="tagrow">
+        <span class="tag ${st==='following'?'c':''}">${st}</span>
+        ${s.favorite?'<span class="tag c">favorite</span>':''}
+        ${s.starRating?'<span class="tag a">★ '+s.starRating+'/5</span>':''}
+        ${s.reactions?'<span class="tag c">'+s.reactions+' reactions</span>':''}</div>
+      <div class="kv"><b>Episodes seen</b><span class="mono">${nf(s.epsSeen)}</span></div>
+      ${s.lastEpisode?.date?`<div class="kv"><b>Last watched</b><span class="mono">${s.lastEpisode.date}</span></div>`:''}
+      ${s.addiction?`<div class="kv"><b>Binge score</b><span class="mono">${s.addiction.monthly}/100</span></div>`:''}
+      ${s.diffusion?`<div class="kv"><b>Type</b><span class="mono">${esc(s.diffusion)}</span></div>`:''}
+      <div class="kv"><b>Tracked since</b><span class="mono">${s.createdAt||'—'}</span></div>
+      <div class="kv"><b>TheTVDB id</b><span class="mono">${s.tvdbId}</span></div>
+    </div></div>`;
+  modal.classList.add('on');
+}
+function openMovie(m){
+  if(!m)return;
+  sheet.innerHTML=`${xBtn()}<div class="sheet-top">
+    <div class="poster">${posterHTML(m)}</div>
+    <div><h3>${esc(m.title)}</h3>
+      <div class="tagrow">
+        <span class="tag ${m.status==='watched'?'a':''}">${m.status==='watched'?'watched':'to watch'}</span>
+        ${m.favorite?'<span class="tag c">favorite</span>':''}
+        ${m.rewatch?'<span class="tag c">rewatched ×'+m.rewatch+'</span>':''}
+        ${m.reaction?'<span class="tag c">reacted</span>':''}</div>
+      ${m.year?`<div class="kv"><b>Year</b><span class="mono">${m.year}</span></div>`:''}
+      ${m.runtimeMin?`<div class="kv"><b>Runtime</b><span class="mono">${m.runtimeMin} min</span></div>`:''}
+      ${m.loggedDate?`<div class="kv"><b>Logged</b><span class="mono">${m.loggedDate}</span></div>`:''}
+      ${m.country?`<div class="kv"><b>Country</b><span class="mono">${esc(m.country)}</span></div>`:''}
+    </div></div>`;
+  modal.classList.add('on');
+}
+
+/* ---------- EXPORT (client-side generation) ---------- */
+function csv(rows){return rows.map(r=>r.map(c=>{c=c==null?'':String(c);
+  return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',')).join('\r\n');}
+function download(name,text,type){const b=new Blob([text],{type:type||'text/csv;charset=utf-8'});
+  const u=URL.createObjectURL(b);const a=el('a');a.href=u;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const EXPORTS={
+  showsCsv(){const st=showStatus;return csv([['Title','TVDB_ID','EpisodesSeen','Status','Favorite','StarRating','LastWatched'],
+    ...D.shows.map(s=>[s.name,s.tvdbId,s.epsSeen,st(s),s.favorite?'yes':'',s.starRating||'',s.lastEpisode?.date||''])]);},
+  episodesCsv(){return csv([['Series','SeriesTVDB','EpisodeTVDB','Season','Episode','WatchedDate'],
+    ...D.episodes.map(e=>[e.series,e.sId,e.epId,e.season,e.episode,e.date||''])]);},
+  letterboxdCsv(){return csv([['Title','Year','WatchedDate','Rewatch','Rating'],
+    ...D.movies.filter(m=>m.status==='watched').map(m=>[m.title,m.year||'',m.loggedDate||'',m.rewatch?'true':'',''])]);},
+  watchlistCsv(){return csv([['Type','Title','Year','ID'],
+    ...D.shows.filter(s=>s.watchlist).map(s=>['show',s.name,'',s.tvdbId]),
+    ...D.movies.filter(m=>m.status==='watchlist').map(m=>['movie',m.title,m.year||'',m.uuid||''])]);},
+  fullJson(){return JSON.stringify(D,null,1);}
+};
+function exportView(){
+  const c=D.meta.counts;
+  const items=[
+    ['Everything (JSON)','Your complete archive — shows, episode history, movies, stats — in one machine-readable file you fully own.','tvtime-full.json','JSON',()=>download('tvtime-full.json',EXPORTS.fullJson(),'application/json')],
+    ['Movies → Letterboxd',`All ${D.stats.watchedMovies} watched films as a Letterboxd-ready CSV (Title, Year, WatchedDate). Import at letterboxd.com/import.`,'letterboxd-movies.csv','CSV · Letterboxd',()=>download('letterboxd-movies.csv',EXPORTS.letterboxdCsv())],
+    ['Shows',`All ${c.shows} shows with TheTVDB ids, episodes seen and status — clean reference for any tracker.`,'shows.csv','CSV',()=>download('shows.csv',EXPORTS.showsCsv())],
+    ['Episode history',`Every one of your ${nf(c.episodes)} check-ins with TheTVDB episode ids, season/episode and watch date.`,'episodes.csv','CSV',()=>download('episodes.csv',EXPORTS.episodesCsv())],
+    ['Watchlist','Shows and films you saved for later, as a portable list.','watchlist.csv','CSV',()=>download('watchlist.csv',EXPORTS.watchlistCsv())],
+  ];
+  $('#v-export').innerHTML=`
+    <div class="sec-h"><h2>Take your data anywhere</h2></div>
+    <div class="exgrid">${items.map((_,i)=>`<div class="ex" id="ex-${i}"></div>`).join('')}</div>
+    <div class="note"><b>Migrating to Trakt or Simkl?</b> Both accept your original TV Time GDPR <code>.zip</code> directly
+      (they fuzzy-match against TheTVDB) and will bring over shows, episode progress and your watchlist — so upload the raw zip there.
+      This app's exports are your permanent, human-owned backup and the best path for <b>movies → Letterboxd</b>, which those importers handle poorly.</div>`;
+  items.forEach((it,i)=>{const [t,p,fn,fmt,fn2]=it;const box=$('#ex-'+i);
+    box.innerHTML=`<span class="fmt">${fmt}</span><h3>${t}</h3><p>${p}</p>
+      <button class="dl"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>Download</button>`;
+    box.querySelector('.dl').addEventListener('click',fn2);});
+}
+
+/* ---------- router ---------- */
+const views={overview,shows,movies,watchlist,export:exportView};
+const built={};
+function go(name){
+  if(!views[name])name='overview';
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('on'));
+  $('#v-'+name).classList.add('on');
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===name)));
+  if(!built[name]){views[name]();built[name]=true;}
+  if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
+  scrollTo({top:0,behavior:'instant'});
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v);});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+function setTheme(t){root.setAttribute('data-theme',t);localStorage.tvt_theme=t;
+  $('#themeicon').innerHTML=t==='dark'
+    ?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'
+    :'<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2m9-9h-2M5 12H3m14.5-6.5-1.4 1.4M7.9 16.1l-1.4 1.4m0-11.9 1.4 1.4m8.2 8.2 1.4 1.4"/>';}
+$('#theme').addEventListener('click',()=>setTheme(root.getAttribute('data-theme')==='dark'?'light':'dark'));
+setTheme(localStorage.tvt_theme|| (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+
+/* ---------- boot ---------- */
+$('#foot').innerHTML=`Personal archive · generated ${esc(D.meta.generated||'')} · ${nf(D.meta.counts.shows)} shows · ${nf(D.meta.counts.movies)} movies · ${nf(D.meta.counts.episodes)} check-ins${D.meta.postersOn?'':' · poster-less build'}`;
+go(location.hash.slice(1)||'overview');
+</script>
+</body>
+</html>
